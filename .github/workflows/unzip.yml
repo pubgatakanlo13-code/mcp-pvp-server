@@ -1,0 +1,40 @@
+name: Unzip Leaderboard Project
+on:
+  push:
+    paths:
+      - 'multicraft-pvp-leaderboard1.zip'
+  workflow_dispatch:
+
+jobs:
+  unzip-file:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP File
+        run: |
+          # Zip dosyasını geçici klasöre aç
+          unzip -o multicraft-pvp-leaderboard1.zip -d temp_extracted/
+          
+          # Eğer zip içerisinden tek bir ana klasör çıktıysa onun içine girip dosyaları kök dizine taşıyalım
+          if [ -d "temp_extracted/multicraft-pvp-leaderboard" ]; then
+            cp -r temp_extracted/multicraft-pvp-leaderboard/* ./
+          elif [ -d "temp_extracted/multicraft-pvp-leaderboard1" ]; then
+            cp -r temp_extracted/multicraft-pvp-leaderboard1/* ./
+          else
+            cp -r temp_extracted/* ./
+          fi
+          
+          # Geçici klasörleri ve zip dosyasını temizleyelim ki depoda yer kaplamasın
+          rm -rf temp_extracted
+          rm -f multicraft-pvp-leaderboard1.zip
+
+      - name: Commit and Push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Auto-unzipped project files with folders" || exit 0
+          git push
+          
